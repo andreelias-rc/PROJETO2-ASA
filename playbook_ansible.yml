@@ -42,13 +42,36 @@
         state: started
         enabled: yes
 
+    - name: Adiciona o usuario vagrant ao grupo docker.
+      command: usermod -aG docker vagrant
+
+    - name: Cria o usuario andre.
+      user:
+        name: andre
+        shell: /bin/bash
+        create_home: yes
+        state: present
+
+    - name: Cria o usuario luis.
+      user:
+        name: luis
+        shell: /bin/bash
+        create_home: yes
+        state: present
+
+    - name: Cria o diretorio da aplicacao.
+      file:
+        path: /opt/wordpress
+        state: directory
+        mode: '0755'
+
     - name: Copia o arquivo docker-compose.yml.
       copy:
         src: docker-compose.yml
-        dest: /home/vagrant/docker-compose.yml
+        dest: /opt/wordpress/docker-compose.yml
         mode: '0664'
 
     - name: Inicializa a aplicacao Docker.
       command: docker compose up -d
       args:
-        chdir: /home/vagrant
+        chdir: /opt/wordpress

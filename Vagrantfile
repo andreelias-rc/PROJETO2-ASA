@@ -17,7 +17,7 @@ Vagrant.configure("2") do |config|
     v.check_guest_additions = false
   end
 
-  config.vm.hostname = "luis.luis"
+  config.vm.hostname = "andre.luis"
   config.vm.network :private_network, ip: "192.168.56.124"
 
   config.vm.provision "ansible" do |ansible|
