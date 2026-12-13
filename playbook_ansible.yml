@@ -1,0 +1,54 @@
+---
+- name: Instala e configura o Docker.
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Atualiza o sistema operacional.
+      apt:
+        update_cache: yes
+        upgrade: yes
+
+    - name: Instala os pacotes necessarios para o repositorio Docker.
+      apt:
+        name:
+          - ca-certificates
+          - curl
+        state: present
+
+    - name: Baixa a chave do repositorio Docker.
+      command: curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/trusted.gpg.d/docker.asc
+
+    - name: Configura o repositorio Docker.
+      copy:
+        dest: /etc/apt/sources.list.d/docker.list
+        content: |
+          deb [signed-by=/etc/apt/trusted.gpg.d/docker.asc] https://download.docker.com/linux/debian bookworm stable
+        mode: '0644'
+
+    - name: Instala o Docker e o Docker Compose v5.
+      apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-compose-plugin=5.*
+        update_cache: yes
+        state: present
+
+    - name: Habilita o servico do Docker.
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Copia o arquivo docker-compose.yml.
+      copy:
+        src: docker-compose.yml
+        dest: /home/vagrant/docker-compose.yml
+        mode: '0664'
+
+    - name: Inicializa a aplicacao Docker.
+      command: docker compose up -d
+      args:
+        chdir: /home/vagrant

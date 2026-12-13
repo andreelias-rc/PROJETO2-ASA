@@ -1,0 +1,51 @@
+name: projeto2
+
+networks:
+  wordpress:
+    name: wordpress
+    driver: bridge
+
+volumes:
+  app:
+    name: app
+  my:
+    name: my
+
+services:
+  database:
+    image: mysql:8.0.30
+    container_name: database
+    networks:
+      - wordpress
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpwd
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: wordpresspwd
+      MYSQL_DATABASE: wordpress
+    volumes:
+      - my:/var/lib/mysql
+
+  webserver:
+    image: wordpress
+    container_name: webserver
+    networks:
+      - wordpress
+    environment:
+      WORDPRESS_DB_HOST: database
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpresspwd
+      WORDPRESS_DB_NAME: wordpress
+    depends_on:
+      - database
+    volumes:
+      - app:/var/www/html
+
+  webproxy:
+    image: seu-usuario-dockerhub/webproxy:latest
+    container_name: webproxy
+    networks:
+      - wordpress
+    ports:
+      - '8080:8080'
+    depends_on:
+      - webserver
