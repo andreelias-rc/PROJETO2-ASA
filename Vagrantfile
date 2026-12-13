@@ -4,7 +4,7 @@
 Vagrant.configure("2") do |config|
   config.vm.box = "debian/bookworm64"
   config.ssh.insert_key = false
-
+  config.vm.boot_timeout = 1200
   if Vagrant.has_plugin?("vagrant-vbguest")
     config.vbguest.auto_update = false
   end
