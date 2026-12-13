@@ -41,7 +41,7 @@ services:
       - app:/var/www/html
 
   webproxy:
-    image: seu-usuario-dockerhub/webproxy:latest
+    image: arqday/webproxy:latest
     container_name: webproxy
     networks:
       - wordpress
